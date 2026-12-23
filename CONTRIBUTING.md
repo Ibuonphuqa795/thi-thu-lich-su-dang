@@ -7,7 +7,8 @@ Toàn bộ ứng dụng nằm trong một tệp `index.html`: không có bước
 ├── index.html         Giao diện, câu hỏi, cảnh 3D
 ├── README.md          Trang giới thiệu
 ├── CONTRIBUTING.md    Tài liệu này
-└── images/            Ảnh minh họa cho trang giới thiệu
+├── images/            Ảnh minh họa cho trang giới thiệu
+└── vendor/            Thư viện three.js dùng cho cảnh 3D
 ```
 
 ## Chạy trên máy
@@ -42,6 +43,10 @@ Câu hỏi nằm trong `window.CAU_HOI.bank`, ở đầu phần thân của `ind
 ## Mở thẳng một công trình
 
 Thêm vào cuối đường link: `#1`, `#2`, `#3a`, `#3b` hoặc `#4`. Ví dụ: [`#3b`](https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/#3b) mở Địa đạo Củ Chi. Khi mở bằng cách này, bài đang làm dở không được lưu.
+
+## Âm thanh
+
+Âm thanh được tổng hợp bằng Web Audio trong khối `AM` của `index.html`, không dùng bản ghi hay bản nhạc nào. Tiếng nền của từng cảnh nằm trong `CANHAM`; độ to chung là `MUC`.
 
 ## Công nghệ
 

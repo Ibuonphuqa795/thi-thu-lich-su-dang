@@ -20,6 +20,7 @@ Miễn phí, không cần đăng nhập, không cần cài đặt.
 - Mỗi lần làm là một đề mới, câu hỏi và đáp án được xáo trộn.
 - Nộp bài xong có điểm ngay, kèm giải thích và nguồn tra cứu cho từng câu.
 - Trả lời một câu, công trình 3D trên màn hình được dựng thêm một đoạn.
+- Mỗi cảnh có âm thanh nền nhẹ riêng. Bấm hình chiếc loa (hoặc phím `M`) để bật, tắt.
 - Thoát giữa chừng rồi mở lại trên cùng trình duyệt, bài vẫn còn.
 
 ## Cách làm bài
@@ -87,6 +88,7 @@ Bấm vào ảnh để xem thử cảnh đó. Muốn làm bài và được lưu
 | --- | --- |
 | Hiện chữ “Bài thi chưa chạy được” | Bạn đang mở tệp bằng chế độ xem nhanh, hoặc mạng yếu. Mở link ở trên bằng Safari hoặc Chrome, rồi tải lại trang |
 | Trang trắng hoặc tải lâu | Kiểm tra mạng rồi tải lại. Trang cần internet để tải cảnh 3D |
+| Không nghe thấy tiếng | Trình duyệt chỉ cho phát tiếng sau lần bấm đầu tiên. Bấm hình chiếc loa, tăng âm lượng; trên iPhone, tắt chế độ im lặng |
 | Máy chậm hoặc nóng | Đóng bớt các thẻ và ứng dụng khác |
 | Mất bài đang làm | Bài chỉ lưu trong trình duyệt đã dùng. Đổi máy, đổi trình duyệt hoặc xóa dữ liệu thì không còn |
 

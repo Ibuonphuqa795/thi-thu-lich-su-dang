@@ -5,9 +5,9 @@
 Luyện thi trắc nghiệm môn Lịch sử Đảng Cộng sản Việt Nam ngay trên trình duyệt.<br>
 Miễn phí, không cần đăng nhập, không cần cài đặt.
 
-<a href="https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/"><img src="hinh/nut-lam-bai.png" alt="Vào làm bài thi" width="330"></a>
+<a href="https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/"><img src="images/start-button.png" alt="Vào làm bài thi" width="330"></a>
 
-<a href="https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/"><img src="hinh/long-bien.jpg" alt="Màn mở đầu của bài thi: cầu Long Biên" width="820"></a>
+<a href="https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/"><img src="images/long-bien-bridge.jpg" alt="Màn mở đầu của bài thi: cầu Long Biên" width="820"></a>
 
 </div>
 
@@ -41,7 +41,7 @@ Mở link này bằng Safari hoặc Chrome: **https://ibuonphuqa795.github.io/th
 | Android (Chrome) | Bấm **⋮**, chọn **Thêm vào màn hình chính** |
 
 <div align="center">
-<a href="https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/"><img src="hinh/dien-thoai.jpg" alt="Giao diện trên điện thoại: mở đầu, làm bài, kết quả, xem lại" width="820"></a>
+<a href="https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/"><img src="images/mobile-screens.jpg" alt="Giao diện trên điện thoại: mở đầu, làm bài, kết quả, xem lại" width="820"></a>
 </div>
 
 ## Bốn chặng của đề
@@ -57,12 +57,12 @@ Mỗi chặng 10 câu, đi theo dòng lịch sử. Chặng 3 có hai cảnh đ�
 
 <table>
 <tr>
-<td align="center"><a href="https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/#2"><img src="hinh/keo-phao.jpg" alt="Đường kéo pháo" width="400"></a><br><b>Đường kéo pháo</b></td>
-<td align="center"><a href="https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/#3a"><img src="hinh/truong-son.jpg" alt="Đường Trường Sơn" width="400"></a><br><b>Đường Trường Sơn</b></td>
+<td align="center"><a href="https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/#2"><img src="images/artillery-road.jpg" alt="Đường kéo pháo" width="400"></a><br><b>Đường kéo pháo</b></td>
+<td align="center"><a href="https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/#3a"><img src="images/truong-son-trail.jpg" alt="Đường Trường Sơn" width="400"></a><br><b>Đường Trường Sơn</b></td>
 </tr>
 <tr>
-<td align="center"><a href="https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/#3b"><img src="hinh/cu-chi.jpg" alt="Địa đạo Củ Chi" width="400"></a><br><b>Địa đạo Củ Chi</b></td>
-<td align="center"><a href="https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/#4"><img src="hinh/duong-day-500kv.jpg" alt="Đường dây 500 kV" width="400"></a><br><b>Đường dây 500 kV</b></td>
+<td align="center"><a href="https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/#3b"><img src="images/cu-chi-tunnels.jpg" alt="Địa đạo Củ Chi" width="400"></a><br><b>Địa đạo Củ Chi</b></td>
+<td align="center"><a href="https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/#4"><img src="images/power-line-500kv.jpg" alt="Đường dây 500 kV" width="400"></a><br><b>Đường dây 500 kV</b></td>
 </tr>
 </table>
 

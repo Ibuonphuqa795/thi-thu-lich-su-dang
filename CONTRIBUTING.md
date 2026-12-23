@@ -7,7 +7,7 @@ Toàn bộ ứng dụng nằm trong một tệp `index.html`: không có bước
 ├── index.html         Giao diện, câu hỏi, cảnh 3D
 ├── README.md          Trang giới thiệu
 ├── CONTRIBUTING.md    Tài liệu này
-└── hinh/              Ảnh minh họa cho trang giới thiệu
+└── images/            Ảnh minh họa cho trang giới thiệu
 ```
 
 ## Chạy trên máy

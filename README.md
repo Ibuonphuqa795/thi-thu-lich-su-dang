@@ -93,7 +93,7 @@ Hết 50 phút, bài tự nộp.
 Đáp án và giải thích được đối chiếu với *Giáo trình Lịch sử Đảng Cộng sản Việt Nam* (dành cho bậc đại học hệ không chuyên lý luận chính trị), Bộ Giáo dục và Đào tạo, NXB Chính trị quốc gia Sự thật, Hà Nội, 2021. Số trang ghi trong phần giải thích là số trang của bản in này.
 
 > [!NOTE]
-> Có 32 câu dùng kiến thức nằm ngoài giáo trình. Đây là tài liệu tự ôn tập, không phải đề thi chính thức của trường hay cơ quan nào. Khi có khác biệt, hãy theo giáo trình và giảng viên của bạn.
+> Có 23 câu không có trong giáo trình và 9 câu cần thêm nguồn khác; phần giải thích của các câu này ghi rõ nguồn tham khảo. Đây là tài liệu tự ôn tập, không phải đề thi chính thức của trường hay cơ quan nào. Khi có khác biệt, hãy theo giáo trình và giảng viên của bạn.
 
 ## Câu hỏi thường gặp
 
@@ -163,7 +163,7 @@ Sau đó mở `http://localhost:8000`.
 ]
 ```
 
-**Mở thẳng một công trình.** Thêm vào cuối đường link: `#1`, `#2`, `#3a`, `#3b` hoặc `#4`. Ví dụ: [`#3b`](https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/#3b) mở Địa đạo Củ Chi.
+**Mở thẳng một công trình.** Thêm vào cuối đường link: `#1`, `#2`, `#3a`, `#3b` hoặc `#4`. Ví dụ: [`#3b`](https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/#3b) mở Địa đạo Củ Chi. Khi mở bằng cách này, bài đang làm dở không được lưu.
 
 **Công nghệ:** HTML, CSS, JavaScript thuần, [three.js](https://threejs.org/) 0.160, GLSL. Trang được phục vụ bằng GitHub Pages từ nhánh `main`.
 

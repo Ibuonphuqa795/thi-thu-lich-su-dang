@@ -27,6 +27,16 @@ Miễn phí, không cần đăng nhập, không cần cài đặt.
 - Mỗi cảnh có âm thanh nền nhẹ riêng. Bấm hình chiếc loa (hoặc phím `M`) để bật, tắt.
 - Thoát giữa chừng rồi mở lại trên cùng trình duyệt, bài vẫn còn.
 
+## Ôn tập kiến thức
+
+Chưa muốn thi thì bấm **[Ôn tập kiến thức](https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/#on)** ở màn mở đầu.
+
+- 23 bài cô đọng, xếp theo trình tự lịch sử từ năm 1858 đến Đại hội XIII. Mỗi mục ghi số trang giáo trình để tra lại.
+- Mỗi bài ghi số câu tương ứng trong ngân hàng đề. Bài hay ra thi có số màu vàng.
+- Cuối bài có phần **Dễ nhầm** và **Hay hỏi khi thi**: tự trả lời trước, bấm vào câu hỏi để xem đáp án.
+- Bài cuối là bảng tra nhanh: các kỳ Đại hội, tên Đảng, Tổng Bí thư, mặt trận, chiến lược của Mỹ, tác giả và tác phẩm.
+- Đang thi dở mà vào ôn, đồng hồ dừng lại và bài làm vẫn giữ nguyên.
+
 ## Cách làm bài
 
 1. Bấm **[Vào làm bài thi](https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/)**.

@@ -2,7 +2,10 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c9615f" id="mauthanh">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Thi thử LSĐ">
+<link rel="apple-touch-icon" href="images/icon-180.png"><link rel="icon" type="image/png" href="images/icon-180.png">
 <title>Bốn chặng đường: thi thử Lịch sử Đảng</title>
 <meta name="description" content="Thi thử trắc nghiệm Lịch sử Đảng Cộng sản Việt Nam: 40 câu, 50 phút, có giải thích từng câu. Miễn phí, không cần đăng nhập.">
 <meta name="claude:search" content="Bản thử đề thi trắc nghiệm Lịch sử Đảng Cộng sản Việt Nam, 40 câu trong 50 phút, chia bốn chặng. Mỗi chặng là một công trình dựng bằng đồ họa 3D: cầu Long Biên, đường kéo pháo Điện Biên, đường Trường Sơn hoặc địa đạo Củ Chi, đường dây 500 kV. Trả lời một câu thì công trình nối thêm một đoạn.">
@@ -284,6 +287,12 @@ body:not([data-man=mo]) #am{bottom:calc(var(--day) + 24px)}
  #toan .to,#kq .to{font-size:min(8.5vw,36px)!important;padding-right:42px}.xem .so{padding-right:44px}}
 @media (max-height:480px) and (min-aspect-ratio:11/10){#am{width:44px;min-width:44px;min-height:40px;padding:0}#am span{display:none}[data-man=mo] #am{bottom:14px}[data-man=lam] #am{top:4px;right:calc(var(--le) + 84px);bottom:auto!important;background:none;color:inherit}
  [data-man=xem] #am,[data-man=toan] #am,[data-man=kq] #am{top:6px;right:var(--le);bottom:auto!important}#lam .dau{padding-right:146px}.xem .dau{padding-right:56px}}
+
+/* tai thỏ, Dynamic Island: khi mở từ biểu tượng trên màn hình chính, cảnh tràn lên hết màn, chữ lùi xuống dưới */
+#chonchang{scroll-margin-top:env(safe-area-inset-top)}
+@media (max-width:700px) and (max-aspect-ratio:11/10){.cot{padding-top:calc(14px + env(safe-area-inset-top))!important}#gio{top:calc(16px + env(safe-area-inset-top))!important}
+ :is([data-man=lam],[data-man=xem],[data-man=toan],[data-man=kq]) #am{top:calc(10px + env(safe-area-inset-top))!important}
+ #toan .hop,#kq .hop{top:calc(16px + env(safe-area-inset-top))!important;max-height:calc(100% - var(--day) - 24px - env(safe-area-inset-top))!important}}
 
 #doide{margin-left:22px}
 /* chỉ hiện khi mã của trang không chạy được: xem nhanh tệp trên iPhone, hoặc mất mạng */
@@ -1047,6 +1056,8 @@ vec3 phuSuong(vec3 c,vec3 w,float nhe){
   return mix(c,troi(vec3(v.x,max(v.y,0.),v.z)),clamp(f*nhe,0.,1.));
 }
 `;
+/* viền lá mịn: độ phủ của điểm ảnh theo alpha, alpha của khung vẽ giữ nguyên */
+const VIEN_MIN={alphaToCoverage:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.ZeroFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor};
 const LAT=`if(uGuong>.5)w.y=2.*uMuc-w.y;`, CAT=`float yt=uGuong>.5?2.*uMuc-vW.y:vW.y;if(yt<uMuc-.02)discard;`;
 const VS_THANH=`
 attribute vec3 aA,aB;attribute vec4 aS;
@@ -1281,23 +1292,29 @@ class San{
       float m=(1.-smoothstep(uMan.y-.06,uMan.y+.13,p.x+n))*smoothstep(uMan.z-.10,uMan.z+.07,p.y+n)*(1.-smoothstep(uMan.w-.09,uMan.w+.07,p.y+n));vec3 d=tia();d.y=max(d.y,uManY);gl_FragColor=vec4(mix(troi(d),cMid,clamp(uManY*3.4-.1,0.,1.)),m*uDam);}`,this.uM,{transparent:true,depthTest:false,depthWrite:false}),20);
     /* màn sương che lúc đổi chặng */
     this.uKin={uKin:{value:0}};this.kin=this.dat_(this.tam,this.vat(VM,TIA+`uniform float uKin;void main(){vec3 d=tia();float n=fbm(vS*1.6+vec2(uT*.35,uT*.1));gl_FragColor=vec4(mix(troi(vec3(d.x,abs(d.y)*.4,d.z)),cHor,.45),smoothstep(0.,1.,uKin*1.9-n*.9));}`,this.uKin,{transparent:true,depthTest:false,depthWrite:false}),30);
-    this.dungDom();
-    const CT=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.NoColorSpace;t.anisotropy=4;return t};this.CT=CT;
+    this.dungDom();this.vienMin=VIEN_MIN;
+    const CT=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.NoColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return t};this.CT=CT;
     this.tNguoi={tN:{value:CT(veNguoi())},uSangN:{value:.9}};this.tCay={tN:{value:CT(veCayLe())}};this.tCayVN={tN:{value:CT(veCayVN())}};this.tCayVN2={tN:{value:CT(veCayVN2())}};
     this.hop=new T.BoxGeometry(1,1,1);this.qN=new T.PlaneGeometry(1,1);this.qN.translate(0,.5,0);
     this.chang=null;this.cp=null;this.cd=null;this.cv={};this.om=9;this.pal=null;this.t=0;this.last=0;this.muc_=0;this.dpr=this.netMuc(0);this.ema=16;this.cho=0;this.goc=0;this.khoa=false;this.nhip=0;
     this.man_=[.56,.2,0,2];this.manD=[.56,.2,0,2];this.hien=0;this.hienD=0;this.di=0;this.diD=0;this.kinD=0;this.suongNhan=1;this.gio=0;
     this.doCo();addEventListener('resize',()=>this.doCo());document.addEventListener('visibilitychange',()=>{if(!document.hidden){this.last=0;this.chay()}});
   }
-  /* mức nét: máy vẽ không kịp thì tự xuống, không chờ người dùng chỉnh */
-  netMuc(m){return Math.min(devicePixelRatio||1,[2,1.3,.9,.65][m])}
+  /* mức nét. Màn điện thoại nhỏ nên vẽ đủ 3x vẫn ít điểm ảnh hơn máy tính vẽ 2x: mức 0 luôn là nét thật của màn.
+     Vẽ không kịp thì xuống dần. Xuống hai mức mà nhịp không nhanh hơn thì chỗ nghẽn không nằm ở độ nét
+     (iPhone tiết kiệm pin khóa 30 hình/giây): trả lại nét đầy đủ rồi thôi dò. */
+  netMan(){return Math.min(devicePixelRatio||1,innerWidth*innerHeight<6e5?3:2)}
+  netMuc(m){const B=this.netMan();return Math.min(B,Math.max(.65,B*[1,.8,.62,.46,.33][m]))}
   xuongMuc(m){this.muc_=m;this.dpr=this.netMuc(m);this.cho=performance.now()+1500;this.ema=16;this.doCo()}
-  canNet(raw,now){if(raw>250){this.cho=Math.max(this.cho,now+600);return}this.ema+=(Math.min(raw,70)-this.ema)*.06;if(now<this.cho)return;
-    if(this.ema>(this.muc_===2?31:24)){this.em=0;if(this.khoa)return;if(!this.goc)this.goc=this.ema;if(this.muc_<3)return this.xuongMuc(this.muc_+1);this.khoa=true;if(this.ema>this.goc*.9)this.xuongMuc(1);return}
-    if(this.ema<18.5&&this.muc_&&!this.daLen){this.em=this.em||now;if(now-this.em>9000){this.daLen=true;this.em=0;this.xuongMuc(this.muc_-1)}}else this.em=0}
+  canNet(raw,now){if(raw>250){this.cho=Math.max(this.cho,now+600);return}this.ema+=(Math.min(raw,70)-this.ema)*.06;if(now<this.cho)return;const m=this.muc_;
+    if(this.ema>24){this.em=0;if(this.khoa){if(this.ema>this.goc*1.5){this.khoa=false;this.goc=0}return}
+      if(!this.goc){this.goc=this.ema;this.mGoc=m}
+      if(m-this.mGoc>=2&&this.ema>this.goc*.9){this.khoa=true;return this.xuongMuc(this.mGoc)}
+      if(m>=2&&this.ema<35||m>=4)return;if(now-(this.lenLuc??-1e9)<2e4)this.sanMuc=m+1;return this.xuongMuc(m+1)}
+    if(this.ema<18.5&&m>(this.sanMuc||0)){this.em=this.em||now;if(now-this.em>5000){this.em=0;this.goc=0;this.lenLuc=now;this.xuongMuc(m-1)}}else this.em=0}
   vat(vs,fs,u={},o={}){return new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:{...this.U,...u},side:T.DoubleSide,...o})}
   dat_(g,m,ro,cha){const x=new T.Mesh(g,m);x.frustumCulled=false;x.renderOrder=ro;(cha||this.scene).add(x);return x}
-  doCo(){this.w=innerWidth;this.h=innerHeight;this.R.setPixelRatio(this.dpr);this.R.setSize(this.w,this.h,false);const W=Math.round(this.w*this.dpr),H=Math.round(this.h*this.dpr);this.uN.uRes.value.set(W,H);this.rt.setSize(Math.max(2,W/2.5|0),Math.max(2,H/2.5|0));this.nhip=0;this.doi=true}
+  doCo(){this.w=innerWidth;this.h=innerHeight;this.R.setPixelRatio(this.dpr);this.R.setSize(this.w,this.h,false);const W=Math.round(this.w*this.dpr),H=Math.round(this.h*this.dpr);this.uN.uRes.value.set(W,H);const g=this.muc_?2.5:2;this.rt.setSize(Math.max(2,W/g|0),Math.max(2,H/g|0));this.nhip=0;this.doi=true}
   /* đốm mềm: 0 hơi nước/khói sáng · 1 khói đen · 2 đèn, lửa · 3 bụi đất */
   dungDom(){const K=this.KM=220,g=new T.InstancedBufferGeometry(),q=new T.PlaneGeometry(1,1);g.index=q.index;g.setAttribute('position',q.attributes.position);this.dP=new Float32Array(K*4);this.dC=new Float32Array(K*4);g.setAttribute('aP',new T.InstancedBufferAttribute(this.dP,4));g.setAttribute('aC',new T.InstancedBufferAttribute(this.dC,4));g.instanceCount=0;this.gD=g;this.nD=0;
     this.mD=this.dat_(g,this.vat(`attribute vec4 aP,aC;uniform vec3 uR,uL;varying vec2 vq;varying vec4 vC;varying float vF;${GL}void main(){vq=position.xy*2.;vC=aC;vec3 w=aP.xyz+(uR*position.x+uL*position.y)*aP.w;${LAT}vF=exp(-pow(length(w-uCam)*uSuong*.7,1.5));gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
@@ -1329,6 +1346,8 @@ class San{
   ve(){this.datCam();const{R,U,nuoc,man,mChu,kin}=this,co=this.chang&&this.chang.coNuoc;const h=this.hien>.01;
     if(co&&this.nhip++%(this.muc_>1?3:this.yen?2:1)===0){nuoc.visible=man.visible=mChu.visible=kin.visible=false;U.uGuong.value=1;R.setRenderTarget(this.rt);R.clear();R.render(this.scene,this.cam);U.uGuong.value=0}
     nuoc.visible=!!co;man.visible=this.man_[2]>.01;mChu.visible=h;kin.visible=this.uKin.uKin.value>.01;R.setRenderTarget(null);R.clear();R.render(this.scene,this.cam)}
+  /* màu mép trên của cảnh, để thanh trạng thái điện thoại liền màu với trời */
+  mauDinh(){this.ve();const g=this.R.getContext(),b=new Uint8Array(4);g.readPixels(g.drawingBufferWidth>>1,g.drawingBufferHeight-3,1,1,g.RGBA,g.UNSIGNED_BYTE,b);return'#'+[b[0],b[1],b[2]].map(v=>v.toString(16).padStart(2,'0')).join('')}
   /* toạ độ màn hình của một điểm: [x px, y px, khoảng cách theo hướng nhìn] */
   chieu(x,y,z){this.datCam();const U=this.U,p=V(x,y,z).sub(U.uCam.value),f=p.dot(U.uF.value);return[((p.dot(U.uR.value)/f/U.uTa.value.x-U.uLech.value.x)*.5+.5)*this.w,(.5-(p.dot(U.uL.value)/f/U.uTa.value.y-U.uLech.value.y)*.5)*this.h,f]}
   chay(){if(this.raf||document.hidden)return;let nghi=0,truoc=0;const vong=now=>{this.raf=0;if(document.hidden)return;this.raf=requestAnimationFrame(vong);if(truoc)this.canNet(now-truoc,now);truoc=now;if(!this.last)this.last=now-16;let dt=(now-this.last)/1000;if(!this.doi&&dt<(this.yen?.030:.0125))return;this.last=now;dt=Math.min(dt,.05);
@@ -1375,7 +1394,7 @@ class Chang{
   /* rừng: ds [[x,y,z,cao,loai 0..7]]; loại xem veCayLe */
   cay(ds,{mau=.85,ro=4,bo=0,rgb,pha=.8,to=1,hoa}={}){const g=new T.InstancedBufferGeometry(),q=this.san.qN;g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);const r=ngau(97);const A=[],B=[];const s=[...ds].sort((a,b)=>a[2]-b[2]);for(const c of s){A.push(c[0],c[1],c[2],c[3]);B.push(c[4],r()<.5?0:1,r()<.5?-1:1,r())}g.setAttribute('aP',new T.InstancedBufferAttribute(new Float32Array(A),4));g.setAttribute('aC',new T.InstancedBufferAttribute(new Float32Array(B),4));g.instanceCount=ds.length;
     return this.luoi(g,this.vat(`attribute vec4 aP,aC;uniform vec3 uR;uniform float uNoi;varying vec2 vU;varying float vY,vK;varying vec3 vW;${GL}void main(){float dg=sin(uT*.8+aC.w*30.)*.012*position.y;vec3 w=aP.xyz+vec3(0.,uNoi,0.)+uR*(position.x*aC.z+dg)*aP.w+vec3(0,1,0)*position.y*aP.w;vU=vec2((aC.x+uv.x)/8.,1.-(aC.y+1.-uv.y)/2.);vY=uv.y;vK=aC.w;${LAT}vW=w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-      `uniform sampler2D tN;uniform float uMauC;uniform vec4 uRgb;uniform vec3 uHoa;varying vec2 vU;varying float vY,vK;varying vec3 vW;${GL}void main(){${CAT}vec4 tx=texture2D(tN,vU);if(tx.a<.35)discard;vec3 la=mix(cLa,uRgb.rgb*mix(vec3(1.),cHor*1.2,.35),uRgb.a);float ho=clamp((tx.r-tx.b)/max(tx.a,.01)*1.3-.1,0.,1.);vec3 c=mix(mix(cThepT,la*(.5+.6*vY+.2*vK),uMauC*smoothstep(.12,1.,tx.r/max(tx.a,.01))),uHoa*mix(vec3(1.),cHor*1.3,.35)*(.8+.3*vK),ho);gl_FragColor=vec4(phuSuong(c,vW,1.),1.);}`,{...(bo===2?this.san.tCayVN2:bo?this.san.tCayVN:this.san.tCay),uNoi:{value:0},uHoa:{value:new T.Vector3(...hx(hoa||'#ffffff'))},uMauC:{value:mau},uRgb:{value:new T.Vector4(...(rgb?hx(rgb):[0,0,0]),rgb?pha:0)}}),ro)}
+      `uniform sampler2D tN;uniform float uMauC;uniform vec4 uRgb;uniform vec3 uHoa;varying vec2 vU;varying float vY,vK;varying vec3 vW;${GL}void main(){${CAT}vec4 tx=texture2D(tN,vU);float ph=clamp((tx.a-.35)/max(fwidth(tx.a),.02)+.5,0.,1.);if(ph<.02)discard;vec3 la=mix(cLa,uRgb.rgb*mix(vec3(1.),cHor*1.2,.35),uRgb.a);float ho=clamp((tx.r-tx.b)/max(tx.a,.01)*1.3-.1,0.,1.);vec3 c=mix(mix(cThepT,la*(.5+.6*vY+.2*vK),uMauC*smoothstep(.12,1.,tx.r/max(tx.a,.01))),uHoa*mix(vec3(1.),cHor*1.3,.35)*(.8+.3*vK),ho);gl_FragColor=vec4(phuSuong(c,vW,1.),ph);}`,{...(bo===2?this.san.tCayVN2:bo?this.san.tCayVN:this.san.tCay),uNoi:{value:0},uHoa:{value:new T.Vector3(...hx(hoa||'#ffffff'))},uMauC:{value:mau},uRgb:{value:new T.Vector4(...(rgb?hx(rgb):[0,0,0]),rgb?pha:0)}},VIEN_MIN),ro)}
   /* dải bóng xa (rặng núi, hàng cây, mái nhà): ve(g,W,H) vẽ trắng lên canvas trong suốt */
   daiBong(ve,{w,h,x=0,y=0,z=0,ry=0,mau=[.1,.2,.15],a=.3,W=2048,H=256,ro=4}){const c=document.createElement('canvas');c.width=W;c.height=H;const k=c.getContext('2d');k.fillStyle=k.strokeStyle='#fff';ve(k,W,H);const g=new T.PlaneGeometry(w,h);g.translate(0,h/2,0);
     const m=this.luoi(g,this.vat(`varying vec2 vU;varying vec3 vW;${GL}void main(){vU=uv;vec3 w=(modelMatrix*vec4(position,1.)).xyz;${LAT}vW=w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,`uniform sampler2D tN;uniform vec4 uMau4;varying vec2 vU;varying vec3 vW;${GL}void main(){${CAT}float a=texture2D(tN,vU).a;if(a<.03)discard;gl_FragColor=vec4(phuSuong(mix(cThepT,uMau4.rgb*(.55+.75*vU.y),uMau4.a),vW,1.),a);}`,{tN:{value:this.san.CT(c)},uMau4:{value:new T.Vector4(...mau,a)}},{transparent:true,depthWrite:false}),ro);m.position.set(x,y,z);m.rotation.y=ry;return m}
@@ -1394,7 +1413,7 @@ class Chang{
       `uniform vec3 uLua,uChin;uniform float uNhe,uBuoc;varying vec3 vW,vL;${GL}void main(){${CAT}vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(n,uCam-vW)<0.)n=-n;float l=max(dot(n,normalize(vec3(.45,.55,.7))),0.)*.75+max(n.y,0.)*.25,bang=smoothstep(.72,.93,n.y);float b=floor(vL.y/uBuoc+.3),thua=floor((atan(vL.z,vL.x)+h21(vec2(b,2.)))*7.);float h=h21(vec2(b*1.7,thua));
         vec3 tr=normalize(vW-uCam);vec3 soi=troi(normalize(vec3(tr.x,abs(tr.y)+.12,tr.z)));vec3 r=mix(uLua,uChin,smoothstep(.45,.75,h))*mix(vec3(1.),cHor,.4)*(.72+.4*vn(vL.xz*1.6));vec3 mat=h<.38?mix(soi,cSun,.12):mix(cThepT,r,.4+.7*l);vec3 bo=mix(cThepT,mix(cDa,uLua,.35),.22+l*.7);vec3 c=mix(bo,mat,bang);gl_FragColor=vec4(phuSuong(c,vW,uNhe),1.);}`,{uLua:{value:V(...hx(lua))},uChin:{value:V(...hx(chin))},uNhe:{value:nhe},uBuoc:{value:g.buoc||2.4}}),ro)}
   /* cờ trên cán cao h. kieu: '' cờ Tổ quốc · 'mt' cờ Mặt trận Dân tộc giải phóng miền Nam · 'qt' cờ Quyết chiến Quyết thắng */
-  co(x,y,z,h=9,to=1,kieu=''){const c=document.createElement('canvas');c.width=192;c.height=128;const g=c.getContext('2d');g.fillStyle='#d01f2a';g.fillRect(0,0,192,128);if(kieu==='mt'){g.fillStyle='#2b6fb5';g.fillRect(0,64,192,64)}g.fillStyle='#ffd23c';const qt=kieu==='qt',K=qt?.62:1,Y=qt?42:64;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,R=(i%2?15:39)*K;g.lineTo(96+Math.cos(a)*R,Y+Math.sin(a)*R)}g.fill();if(qt){g.font='800 21px "Avenir Next Condensed","Arial Narrow",sans-serif';g.textAlign='center';g.fillText('QUYẾT CHIẾN',96,90);g.fillText('QUYẾT THẮNG',96,114)}
+  co(x,y,z,h=9,to=1,kieu=''){const c=document.createElement('canvas');c.width=576;c.height=384;const g=c.getContext('2d');g.scale(3,3);g.fillStyle='#d01f2a';g.fillRect(0,0,192,128);if(kieu==='mt'){g.fillStyle='#2b6fb5';g.fillRect(0,64,192,64)}g.fillStyle='#ffd23c';const qt=kieu==='qt',K=qt?.62:1,Y=qt?42:64;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,R=(i%2?15:39)*K;g.lineTo(96+Math.cos(a)*R,Y+Math.sin(a)*R)}g.fill();if(qt){g.font='800 21px "Avenir Next Condensed","Arial Narrow",sans-serif';g.textAlign='center';g.fillText('QUYẾT CHIẾN',96,90);g.fillText('QUYẾT THẮNG',96,114)}
     const p=new T.PlaneGeometry(6.6*to,4.4*to,18,4);p.translate(3.3*to,0,0);const n=new T.Group();this.nhom.add(n);const f=this.san.dat_(p,this.vat(`varying vec2 vU;varying float vS;varying vec3 vW;${GL}void main(){vU=uv;vec3 p=position;float k=uv.x;float s=sin(p.x*1.25-uT*5.2+p.y*.3);p.z+=s*.75*k;p.y+=cos(p.x*.9-uT*4.)*.22*k-k*k*.5;vS=s*k;vec3 w=(modelMatrix*vec4(p,1.)).xyz;${LAT}vW=w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,`uniform sampler2D tN;varying vec2 vU;varying float vS;varying vec3 vW;${GL}void main(){gl_FragColor=vec4(phuSuong(texture2D(tN,vU).rgb*(1.-.24*vS),vW,.8),1.);}`,{tN:{value:this.san.CT(c)}}),7,n);
     f.position.set(.1,h-2.4*to,0);f.rotation.y=.25;const cg=new T.CylinderGeometry(.09*to,.09*to,h,6);cg.translate(0,h/2,0);const cm=this.khoi(cg,{ro:7});this.nhom.remove(cm);n.add(cm);n.position.set(x,y,z);return n}
   /* thác nước: dải theo các điểm P=[[trái],[phải]] từ trên xuống */
@@ -1906,8 +1925,8 @@ function dung(C){
   {const s=la.sort((a,b)=>b[2]-a[2]),q=C.san.qN,g=new T.InstancedBufferGeometry(),A=[],B=[];g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);for(const e of s){A.push(e[0],e[1]-(e[5]?0:e[3]*.5),e[2],e[3]);B.push(e[4],r()<.5?-1:1,r(),e[5]||0)}
     g.setAttribute('aP',new T.InstancedBufferAttribute(new Float32Array(A),4));g.setAttribute('aC',new T.InstancedBufferAttribute(new Float32Array(B),4));g.instanceCount=s.length;
     C.luoi(g,C.vat(`attribute vec4 aP,aC;uniform vec3 uR;varying vec2 vU;varying float vK,vT;varying vec3 vW;${GL}void main(){float dg=sin(uT*.7+aC.z*30.)*.014*(aC.w>.5?position.y:1.);vec3 w=aP.xyz+uR*(position.x*aC.y*(1.+.25*aC.z)+dg)*aP.w+vec3(0,1,0)*position.y*aP.w;vU=vec2((mod(aC.x,4.)+uv.x)/4.,1.-(floor(aC.x/4.)+1.-uv.y)/2.);vK=aC.z;vT=uv.y;${LAT}vW=w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-      `uniform sampler2D tN;varying vec2 vU;varying float vK,vT;varying vec3 vW;${GL}void main(){${CAT}vec4 t=texture2D(tN,vU);if(t.a<.45)discard;float s=t.r/t.a;vec3 v=normalize(vW-uCam);if(uGuong>.5)v.y=-v.y;
-        vec3 c=mix(cThepT,cLa*(.8+.5*vK),.08+s*(.55+.6*vT));float ng=pow(max(dot(v,uSun),0.),7.);c=mix(c,mix(cHor,cSun,.45),ng*s*.55+.12*smoothstep(.5,.85,s)*vT);gl_FragColor=vec4(phuSuong(c,vW,1.),1.);}`,{tN:{value:C.san.CT(veLa())}}),5)}
+      `uniform sampler2D tN;varying vec2 vU;varying float vK,vT;varying vec3 vW;${GL}void main(){${CAT}vec4 t=texture2D(tN,vU);float ph=clamp((t.a-.45)/max(fwidth(t.a),.02)+.5,0.,1.);if(ph<.02)discard;float s=t.r/t.a;vec3 v=normalize(vW-uCam);if(uGuong>.5)v.y=-v.y;
+        vec3 c=mix(cThepT,cLa*(.8+.5*vK),.08+s*(.55+.6*vT));float ng=pow(max(dot(v,uSun),0.),7.);c=mix(c,mix(cHor,cSun,.45),ng*s*.55+.12*smoothstep(.5,.85,s)*vT);gl_FragColor=vec4(phuSuong(c,vW,1.),ph);}`,{tN:{value:C.san.CT(veLa())}},C.san.vienMin),5)}
 
   /* ---- buôn làng Tây Nguyên dưới thung: nhà rông mái vút, nhà sàn, chuối, cờ hội ---- */
   const buon=[];{const D=[],c=[],R=ngau(1961);for(const[x0,o0]of[[-2.2*L,58],[1.55*L,66],[3.55*L,50],[7.6*L,60],[10.6*L,56]]){const dat=(ds,x,o,to,ry)=>{const z=zr(x)+o,y=cao(x,z);if(y<MUC+.5)return;D.push(...VN.dat(ds,x,y-.35,z,to,ry))};
@@ -2843,6 +2862,7 @@ const AM=(()=>{
 })();
 
 /* đưa cảnh về đúng trạng thái của bài. ngay: không chuyển động */
+let henMau=0;
 async function canhTheo(om,ngay){if(!S)return;AM.canh(maCua(St.ch),St.man);ngay=ngay||giam;const ma=maCua(St.ch),l=++luotKin,phu=hieu&&hieu!==CANH[ma]&&!ngay;
   /* đổi cảnh: sương che ngay lúc bấm, dựng cảnh sau lớp sương, che kín là đổi. Lần bấm sau thắng lần bấm trước. */
   if(phu){S.kinD=1;S.chay();await nghi(0)}
@@ -2850,7 +2870,7 @@ async function canhTheo(om,ngay){if(!S)return;AM.canh(maCua(St.ch),St.man);ngay=
   if(phu){S.sac(c.api.sac(St.man,St.cau%M10),11);S.chay();for(const t=performance.now();S.uKin.uKin.value<.97&&performance.now()-t<400;)await nghi(12);if(l!==luotKin)return;ngay=true}
   hieu=c;S.moChang(c.C);S.kinD=0;
   const{C,api}=c,m=St.man,i=St.cau%M10,h=hep();C.man=m;api.doiMan?.(m);
-  S.sac(api.sac(m,i),m==='lam'?2.6:1.7,ngay);S.suongNhan=m==='kq'||m==='toan'?.42:1;C.nguoiHien=1;
+  const sc=api.sac(m,i);S.sac(sc,m==='lam'?2.6:1.7,ngay);clearTimeout(henMau);henMau=setTimeout(()=>{if(c===hieu)$('#mauthanh').content=S.mauDinh()},ngay&&!phu?300:1100);S.suongNhan=m==='kq'||m==='toan'?.42:1;C.nguoiHien=1;
   S.camDat(m==='mo'?api.mayMo(h):m==='toan'||m==='kq'?api.mayToan(h):api.may(i,h),om,ngay);
   S.hienD=m==='mo'?1:0;S.diD=m==='mo'?0:1;if(ngay){S.hien=S.hienD;S.di=S.diD}
   let lot=api.lot?.(m,h,i);S.manD=lot||(m==='mo'?(h?[2,-1,.93,.34]:[.33,-1,.93,.40]):m==='toan'||m==='kq'?[.6,.2,.75,2]:h?[2,m==='xem'?.17:.48,m==='xem'?.94:.88,2]:[m==='xem'?.52:.5,m==='xem'?.15:.27,m==='xem'?.94:.9,2]);if(h&&(m==='xem'||m==='kq'||m==='toan'))S.manD=[2,m==='xem'?.40:.27,Math.max(.95,S.manD[2]),2];if(h&&m==='mo')S.manD=[2,-1,0,.34];if(h&&m==='xem')S.manD=[2,.10,.90,2];if(!h&&innerHeight<=480)S.manD=m==='mo'?S.manD:[1.4,.10,.90,2];if(ngay)S.man_=[...S.manD];
@@ -2865,11 +2885,11 @@ function mauTheo(){const t=tin();const c=CANH[maCua(St.ch)];const x=c?.api.css?.
 /* tên chặng thành chữ lớn đứng sau công trình */
 async function veTen(){if(!S)return;const t=tin(),dong=hep()&&t.dong.length<2?t.dong[0].split(' '):t.dong;S.mChu.renderOrder=hep()&&t.dong.length<2?8:1;
   try{await Promise.race([Promise.all([document.fonts.load('800 100px Phudu',t.dong.join(' ')+'ầ'),document.fonts.load('500 20px "Alegreya Sans"','ầ')]),new Promise(r=>setTimeout(r,2500))])}catch{}
-  const d=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight,c=document.createElement('canvas');c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.scale(d,d);const le=hep()?18:Math.min(84,Math.max(20,w*.05));g.fillStyle=t.mauChu||'#fff3d3';
+  const dinh=hep()?parseFloat(getComputedStyle($('#chonchang')).getPropertyValue('scroll-margin-top'))||0:0,d=S.netMan(),w=innerWidth,h=innerHeight,c=document.createElement('canvas');c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.scale(d,d);const le=hep()?18:$('#mo .loi').offsetLeft||Math.min(84,Math.max(20,w*.05));g.fillStyle=t.mauChu||'#fff3d3';
   const f=q=>`800 ${q}px Phudu, "Avenir Next Condensed", sans-serif`;let co=hep()?h*.125:h*.25;g.font=f(co);const rong=Math.max(...dong.map(x=>g.measureText(x).width));const cc=$('#chonchang'),loi=$('#mo .loi');
-  const dau=hep()?0:h*.075,buoc=hep()?1.02:1.05,duoi=g.measureText(dong[dong.length-1]).actualBoundingBoxDescent/co,rongMax=hep()?w-36:Math.min(w*.60,cc.offsetLeft-le-14),caoMax=(loi.offsetTop-16-dau)/((hep()?1.18:1)+buoc*(dong.length-1)+Math.max(.02,duoi));
+  const dau=hep()?dinh:h*.075,buoc=hep()?1.02:1.05,duoi=g.measureText(dong[dong.length-1]).actualBoundingBoxDescent/co,rongMax=hep()?w-36:Math.min(w*.60,cc.offsetLeft-le-14),caoMax=(loi.offsetTop-16-dau)/((hep()?1.18:1)+buoc*(dong.length-1)+Math.max(.02,duoi));
   co*=Math.min(1,rongMax/rong,caoMax/co);g.font=f(co);
-  let y=hep()?co*1.18:h*.075+co;for(const x of dong){g.fillText(x,le-co*.03,y);y+=co*(hep()?1.02:1.05)}
+  let y=hep()?dinh+co*1.18:h*.075+co;for(const x of dong){g.fillText(x,le-co*.03,y);y+=co*(hep()?1.02:1.05)}
   S.chuTex.dispose();S.chuTex.image=c;S.chuTex.needsUpdate=true;S.doi=true;$('#mo').classList.add('vechu');S.chay()}
 
 /* ---- chữ ---- */
@@ -2936,7 +2956,7 @@ async function theoHash(){const m=location.hash.match(/^#([1-4])([ab]?)(?:-(lam|
   for(let k=0;k<N;k++)St.chon[k]=CAU[k].dung;St.chon[c*M10+4]=(CAU[c*M10+4].dung+1)%4;St.chon[c*M10+6]=null;St.con=GIAY-1734;if(m[3]==='toan'){moToan();return}await nop(true);if(m[3]==='xem')toiCau(c*M10+i,{ep:1,ngay:true})}
 addEventListener('hashchange',theoHash);
 let rs=0;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(S){canhTheo(9,true);if(St.man==='mo')veTen()}},120)});
-AM.nut();await Promise.all(MA.flat().map(layTin));
+AM.nut();if(/^http/.test(location.protocol))document.head.append(Object.assign(document.createElement('link'),{rel:'manifest',href:'manifest.webmanifest'}));await Promise.all(MA.flat().map(layTin));
 try{LOI=await MOD('loi');S=new LOI.San($('#canh'))}catch(e){S=null;console.warn('Không dựng được cảnh 3D, vẫn làm bài được:',e&&e.message)}
 new ResizeObserver(()=>{const e=$('#mo .loi');if(e.offsetHeight)document.documentElement.style.setProperty('--hl',innerHeight-e.getBoundingClientRect().top+'px')}).observe($('#mo .loi'));await theoHash();$('#canh').classList.add('san');if(S)dungSan();window.__={AM,get S(){return S},get St(){return St},get CAU(){return CAU},CANH,toiCau,chon,nop,moChang};
 

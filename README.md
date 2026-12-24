@@ -41,6 +41,8 @@ Mở link này bằng Safari hoặc Chrome: **https://ibuonphuqa795.github.io/th
 | iPhone, iPad (Safari) | Bấm **Chia sẻ**, chọn **Thêm vào MH chính** |
 | Android (Chrome) | Bấm **⋮**, chọn **Thêm vào màn hình chính** |
 
+Mở từ biểu tượng này, bài thi chiếm trọn màn hình, không còn thanh địa chỉ. Cảnh 3D tự vẽ theo độ nét thật của màn hình điện thoại, máy yếu thì tự giảm để không giật.
+
 <div align="center">
 <a href="https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/"><img src="images/mobile-screens.jpg" alt="Giao diện trên điện thoại: mở đầu, làm bài, kết quả, xem lại" width="820"></a>
 </div>

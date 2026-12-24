@@ -7,7 +7,8 @@ Toàn bộ ứng dụng nằm trong một tệp `index.html`: không có bước
 ├── index.html         Giao diện, câu hỏi, cảnh 3D
 ├── README.md          Trang giới thiệu
 ├── CONTRIBUTING.md    Tài liệu này
-├── images/            Ảnh minh họa cho trang giới thiệu
+├── manifest.webmanifest  Tên và biểu tượng khi thêm vào màn hình chính
+├── images/            Ảnh minh họa, biểu tượng ứng dụng
 └── vendor/            Thư viện three.js dùng cho cảnh 3D
 ```
 

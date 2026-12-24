@@ -1,0 +1,16 @@
+{
+  "name": "Thi thử Lịch sử Đảng",
+  "short_name": "Thi thử LSĐ",
+  "description": "Thi thử trắc nghiệm Lịch sử Đảng Cộng sản Việt Nam: 40 câu, 50 phút, có giải thích từng câu.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#260d26",
+  "theme_color": "#260d26",
+  "icons": [
+    { "src": "images/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "images/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "images/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -215,7 +215,7 @@ h1:focus,h2:focus,h2:focus-visible{outline:none!important}
  #lam .pa button{min-height:54px;padding:8px 14px 9px;font-size:18px;line-height:1.26;grid-template-columns:30px 1fr}
  #lam .dai+.pa button{font-size:17px}
  #lam .pa button::before{display:none}
- #lam .tt{left:0;right:0}
+ #lam .tt{left:0;right:0}#lam .tt i{display:none}
  #lam .pa button:active{background:color-mix(in srgb,var(--chu) 16%,transparent)}
 
  /* thanh dưới: nút Tiếp to, nằm ngay ngón cái phải */
@@ -288,6 +288,8 @@ body:not([data-man=mo]) #am{bottom:calc(var(--day) + 24px)}
 @media (max-height:480px) and (min-aspect-ratio:11/10){#am{width:44px;min-width:44px;min-height:40px;padding:0}#am span{display:none}[data-man=mo] #am{bottom:14px}[data-man=lam] #am{top:4px;right:calc(var(--le) + 84px);bottom:auto!important;background:none;color:inherit}
  [data-man=xem] #am,[data-man=toan] #am,[data-man=kq] #am{top:6px;right:var(--le);bottom:auto!important}#lam .dau{padding-right:146px}.xem .dau{padding-right:56px}}
 
+/* iOS mở từ màn hình chính: khung trang bị tính thiếu đúng phần thanh trạng thái, để hở một dải ở đáy; 100vh ép về đủ màn */
+@media (display-mode:standalone){html{height:100vh}}
 /* tai thỏ, Dynamic Island: khi mở từ biểu tượng trên màn hình chính, cảnh tràn lên hết màn, chữ lùi xuống dưới */
 #chonchang{scroll-margin-top:env(safe-area-inset-top)}
 @media (max-width:700px) and (max-aspect-ratio:11/10){.cot{padding-top:calc(14px + env(safe-area-inset-top))!important}#gio{top:calc(16px + env(safe-area-inset-top))!important}
@@ -2870,7 +2872,7 @@ async function canhTheo(om,ngay){if(!S)return;AM.canh(maCua(St.ch),St.man);ngay=
   if(phu){S.sac(c.api.sac(St.man,St.cau%M10),11);S.chay();for(const t=performance.now();S.uKin.uKin.value<.97&&performance.now()-t<400;)await nghi(12);if(l!==luotKin)return;ngay=true}
   hieu=c;S.moChang(c.C);S.kinD=0;
   const{C,api}=c,m=St.man,i=St.cau%M10,h=hep();C.man=m;api.doiMan?.(m);
-  const sc=api.sac(m,i);S.sac(sc,m==='lam'?2.6:1.7,ngay);clearTimeout(henMau);henMau=setTimeout(()=>{if(c===hieu)$('#mauthanh').content=S.mauDinh()},ngay&&!phu?300:1100);S.suongNhan=m==='kq'||m==='toan'?.42:1;C.nguoiHien=1;
+  const sc=api.sac(m,i);S.sac(sc,m==='lam'?2.6:1.7,ngay);clearTimeout(henMau);henMau=setTimeout(()=>{if(c===hieu)document.body.style.backgroundColor=$('#mauthanh').content=S.mauDinh()},ngay&&!phu?300:1100);S.suongNhan=m==='kq'||m==='toan'?.42:1;C.nguoiHien=1;
   S.camDat(m==='mo'?api.mayMo(h):m==='toan'||m==='kq'?api.mayToan(h):api.may(i,h),om,ngay);
   S.hienD=m==='mo'?1:0;S.diD=m==='mo'?0:1;if(ngay){S.hien=S.hienD;S.di=S.diD}
   let lot=api.lot?.(m,h,i);S.manD=lot||(m==='mo'?(h?[2,-1,.93,.34]:[.33,-1,.93,.40]):m==='toan'||m==='kq'?[.6,.2,.75,2]:h?[2,m==='xem'?.17:.48,m==='xem'?.94:.88,2]:[m==='xem'?.52:.5,m==='xem'?.15:.27,m==='xem'?.94:.9,2]);if(h&&(m==='xem'||m==='kq'||m==='toan'))S.manD=[2,m==='xem'?.40:.27,Math.max(.95,S.manD[2]),2];if(h&&m==='mo')S.manD=[2,-1,0,.34];if(h&&m==='xem')S.manD=[2,.10,.90,2];if(!h&&innerHeight<=480)S.manD=m==='mo'?S.manD:[1.4,.10,.90,2];if(ngay)S.man_=[...S.manD];

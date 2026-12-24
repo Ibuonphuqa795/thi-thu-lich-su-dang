@@ -6,6 +6,9 @@ on:
     branches: [main]
     paths: ["windows/**", ".github/workflows/build-windows.yml"]
 
+env:
+  VERSION: v1.1.0
+
 permissions:
   contents: write
 
@@ -14,6 +17,9 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
+      - name: Keep file contents identical to the website
+        run: git config --global core.autocrlf false
+
       - uses: actions/checkout@v4
 
       - name: Compile
@@ -23,19 +29,13 @@ jobs:
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
           cd windows
           rc /nologo app.rc || exit /b 1
-          cl /nologo /std:c++17 /utf-8 /EHsc /O2 /MT /W3 /DUNICODE /D_UNICODE /I ..\packages\Microsoft.Web.WebView2\build\native\include main.cpp app.res /Fe:Thi-thu-LSD-Windows.exe /link /SUBSYSTEM:WINDOWS ..\packages\Microsoft.Web.WebView2\build\native\x64\WebView2LoaderStatic.lib user32.lib gdi32.lib ole32.lib shell32.lib shlwapi.lib advapi32.lib version.lib || exit /b 1
+          cl /nologo /std:c++17 /utf-8 /EHsc /O2 /MT /W3 /DUNICODE /D_UNICODE /I ..\packages\Microsoft.Web.WebView2\build\native\include main.cpp app.res /Fe:Thi-thu-LSD-Windows.exe /link /SUBSYSTEM:WINDOWS ..\packages\Microsoft.Web.WebView2\build\native\x64\WebView2LoaderStatic.lib user32.lib gdi32.lib ole32.lib shell32.lib shlwapi.lib advapi32.lib version.lib winhttp.lib || exit /b 1
 
-      - name: Run the app and check the 3D scene
-        shell: pwsh
+      - name: Run the app and check the 3D scene and updates
+        shell: cmd
         env:
           WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --enable-unsafe-swiftshader --ignore-gpu-blocklist
-        run: |
-          New-Item -ItemType Directory check | Out-Null
-          $app = Start-Process windows\Thi-thu-LSD-Windows.exe -ArgumentList '--self-test', "$PWD\check" -PassThru
-          if (-not $app.WaitForExit(120000)) { $app.Kill(); throw "The app did not finish its self-test" }
-          $result = Get-Content check\result.txt -Raw
-          $result
-          if ($result -notmatch 'scene\\":true' -or $result -notmatch 'questions\\":40') { throw "The exam did not load correctly" }
+        run: python -I windows\test_app.py windows\Thi-thu-LSD-Windows.exe . check
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -48,6 +48,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v1.0.0 2>$null
-          if ($LASTEXITCODE -ne 0) { gh release create v1.0.0 --title "Desktop apps 1.0.0" --notes "Windows app. Windows may warn that the publisher is unknown because the file is not code-signed." }
-          gh release upload v1.0.0 windows/Thi-thu-LSD-Windows.exe --clobber
+          gh release view $env:VERSION 2>$null
+          # Not marked as latest here: the Mac app has to be attached first, or its download link would break.
+          if ($LASTEXITCODE -ne 0) { gh release create $env:VERSION --latest=false --title "Desktop apps $($env:VERSION.TrimStart('v'))" --notes "Windows app." }
+          gh release upload $env:VERSION windows/Thi-thu-LSD-Windows.exe --clobber

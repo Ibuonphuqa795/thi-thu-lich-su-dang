@@ -1399,7 +1399,7 @@ class San{
     const CT=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.NoColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return t};this.CT=CT;
     this.tNguoi={tN:{value:CT(veNguoi())},uSangN:{value:.9}};this.tCay={tN:{value:CT(veCayLe())}};this.tCayVN={tN:{value:CT(veCayVN())}};this.tCayVN2={tN:{value:CT(veCayVN2())}};
     this.hop=new T.BoxGeometry(1,1,1);this.qN=new T.PlaneGeometry(1,1);this.qN.translate(0,.5,0);
-    this.chang=null;this.cp=null;this.cd=null;this.cv={};this.om=9;this.pal=null;this.t=0;this.last=0;this.muc_=0;this.dpr=this.netMuc(0);this.ema=16;this.cho=0;this.goc=0;this.khoa=false;this.nhip=0;
+    this.chang=null;this.cp=null;this.cd=null;this.cv={};this.om=9;this.pal=null;this.t=0;this.last=0;this.muc_=0;this.dpr=this.netMuc(0);this.ema=16;this.cho=0;this.goc=0;this.khoa=false;this.nhip=0;this.trai=0;this.nghiToi=0;
     this.man_=[.56,.2,0,2];this.manD=[.56,.2,0,2];this.hien=0;this.hienD=0;this.di=0;this.diD=0;this.kinD=0;this.suongNhan=1;this.gio=0;
     this.doCo();addEventListener('resize',()=>this.doCo());document.addEventListener('visibilitychange',()=>{if(!document.hidden){this.last=0;this.chay()}});
   }
@@ -1449,18 +1449,18 @@ class San{
     const n=.5,hw=n*c.ta,hh=hw*asp,cam=this.cam;cam.projectionMatrix.makePerspective(hw*(c.sx-1),hw*(c.sx+1),hh*(sy+1),hh*(sy-1),n,1800);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     cam.position.set(c.x,c.y,c.z);const m=new T.Matrix4().lookAt(cam.position,cam.position.clone().add(f),V(0,1,0));m.setPosition(cam.position);cam.matrix.copy(m);cam.matrixWorld.copy(m);cam.matrixWorldInverse.copy(m).invert();cam.matrixWorldAutoUpdate=false}
   ve(){this.datCam();const{R,U,nuoc,man,mChu,kin}=this,co=this.chang&&this.chang.coNuoc;const h=this.hien>.01;
-    if(co&&this.nhip++%(this.muc_>1?3:this.yen?2:1)===0){nuoc.visible=man.visible=mChu.visible=kin.visible=false;U.uGuong.value=1;R.setRenderTarget(this.rt);R.clear();R.render(this.scene,this.cam);U.uGuong.value=0}
-    nuoc.visible=!!co;man.visible=this.man_[2]>.01;mChu.visible=h;kin.visible=this.uKin.uKin.value>.01;R.setRenderTarget(null);R.clear();R.render(this.scene,this.cam)}
+    if(co&&this.nhip++%(this.muc_>1?3:this.yen?2:1)===0){nuoc.visible=man.visible=mChu.visible=kin.visible=false;U.uGuong.value=1;const t=this.rt,x=Math.max(0,(this.trai-90)/this.w*t.width|0);t.scissorTest=x>0;t.scissor.set(x,0,t.width-x,t.height);R.setRenderTarget(t);R.clear();R.render(this.scene,this.cam);U.uGuong.value=0}
+    nuoc.visible=!!co;man.visible=this.man_[2]>.01;mChu.visible=h;kin.visible=this.uKin.uKin.value>.01;R.setRenderTarget(null);if(this.trai){R.setScissor(this.trai,0,this.w-this.trai,this.h);R.setScissorTest(true)}R.clear();R.render(this.scene,this.cam);if(this.trai)R.setScissorTest(false)}
   /* màu mép trên của cảnh, để thanh trạng thái điện thoại liền màu với trời */
-  mauDinh(){this.ve();const g=this.R.getContext(),b=new Uint8Array(4);g.readPixels(g.drawingBufferWidth>>1,g.drawingBufferHeight-3,1,1,g.RGBA,g.UNSIGNED_BYTE,b);return'#'+[b[0],b[1],b[2]].map(v=>v.toString(16).padStart(2,'0')).join('')}
+  mauDinh(){const tr=this.trai;this.trai=0;this.ve();this.trai=tr;this.doi=true;const g=this.R.getContext(),b=new Uint8Array(4);g.readPixels(g.drawingBufferWidth>>1,g.drawingBufferHeight-3,1,1,g.RGBA,g.UNSIGNED_BYTE,b);return'#'+[b[0],b[1],b[2]].map(v=>v.toString(16).padStart(2,'0')).join('')}
   /* toạ độ màn hình của một điểm: [x px, y px, khoảng cách theo hướng nhìn] */
   chieu(x,y,z){this.datCam();const U=this.U,p=V(x,y,z).sub(U.uCam.value),f=p.dot(U.uF.value);return[((p.dot(U.uR.value)/f/U.uTa.value.x-U.uLech.value.x)*.5+.5)*this.w,(.5-(p.dot(U.uL.value)/f/U.uTa.value.y-U.uLech.value.y)*.5)*this.h,f]}
-  chay(){if(this.raf||document.hidden||this.ngu)return;let nghi=0,truoc=0;const vong=now=>{this.raf=0;if(document.hidden||this.ngu)return;this.raf=requestAnimationFrame(vong);if(truoc)this.canNet(now-truoc,now);truoc=now;if(!this.last)this.last=now-16;let dt=(now-this.last)/1000;if(!this.doi&&dt<(this.yen?.030:.0125))return;this.last=now;dt=Math.min(dt,.05);
+  chay(){if(this.raf||document.hidden||this.ngu)return;let nghi=0,truoc=0;const vong=now=>{this.raf=0;if(document.hidden||this.ngu)return;this.raf=requestAnimationFrame(vong);if(now<this.nghiToi&&!this.doi&&!this.kinD&&this.uKin.uKin.value<.01){truoc=this.last=0;return}if(truoc)this.canNet(now-truoc,now);truoc=now;if(!this.last)this.last=now-16;let dt=(now-this.last)/1000;if(!this.doi&&dt<(this.yen?.030:.0125))return;this.last=now;dt=Math.min(dt,.05);
       const ban=this.buoc(dt);if(giam&&!ban&&!this.doi){if(++nghi>40){cancelAnimationFrame(this.raf);this.raf=0;this.last=0;return}}else nghi=0;this.yen=!ban;this.doi=false;this.ve()};this.cho=performance.now()+1500;this.ema=16;this.raf=requestAnimationFrame(vong)}
   /* chỉ một chặng hiện mỗi lúc */
   /* vẽ thử một cảnh chưa hiện vào một điểm ảnh, để trình duyệt dịch mã vẽ và nạp hình trước; rồi vẽ lại cảnh đang xem ngay trong cùng khung */
   nong(c,may){const cu=this.chang,cp=this.cp,{R,U}=this;if(!cu||c===cu)return;cu.nhom.visible=false;c.nhom.visible=true;this.cp={ng:0,...may};this.datCam();
-    R.setRenderTarget(this.rt);R.render(this.scene,this.cam);R.setRenderTarget(null);R.setScissor(0,0,1,1);R.setScissorTest(true);R.render(this.scene,this.cam);R.setScissorTest(false);
+    this.rt.scissorTest=false;R.setRenderTarget(this.rt);R.render(this.scene,this.cam);R.setRenderTarget(null);R.setScissor(0,0,1,1);R.setScissorTest(true);R.render(this.scene,this.cam);R.setScissorTest(false);
     c.nhom.visible=false;cu.nhom.visible=true;this.cp=cp;this.nhip=0;this.ve()}
   moChang(c){if(this.chang===c)return;if(this.chang)this.chang.nhom.visible=false;this.chang=c;c.nhom.visible=true;const U=this.U;U.uMuc.value=c.coNuoc?c.muc:-9999;U.uDay.value.set(...(c.day||[c.coNuoc?c.muc:-9999,9]));this.doi=true}
 }
@@ -3029,7 +3029,7 @@ const AM=(()=>{
 /* đưa cảnh về đúng trạng thái của bài. ngay: không chuyển động */
 let henMau=0;
 const manCanh=()=>St.man==='on'?'mo':St.man;
-async function canhTheo(om,ngay){if(!S)return;AM.canh(maCua(St.ch),St.man);{const an=St.man==='on'&&MOT.matches;S.ngu=an;$('#canh').style.visibility=an?'hidden':'';if(an){luotKin++;S.kinD=0;return}}ngay=ngay||giam;const ma=maCua(St.ch),l=++luotKin,phu=hieu&&hieu!==CANH[ma]&&!ngay;
+async function canhTheo(om,ngay){if(!S)return;AM.canh(maCua(St.ch),St.man);{const an=St.man==='on'&&PHU.matches;S.ngu=an;cheCanh();$('#canh').style.visibility=an?'hidden':'';if(an){luotKin++;S.kinD=0;return}}ngay=ngay||giam;const ma=maCua(St.ch),l=++luotKin,phu=hieu&&hieu!==CANH[ma]&&!ngay;
   /* đổi cảnh: sương che ngay lúc bấm, dựng cảnh sau lớp sương, che kín là đổi. Lần bấm sau thắng lần bấm trước. */
   if(phu){S.kinD=1;S.chay();await nghi(0)}
   const c=CANH[ma]||await layCanh(ma);if(l!==luotKin)return;if(!c){S.kinD=0;return}
@@ -3108,7 +3108,12 @@ function lamLai(){const b=St.ban;CAU=raDe();St=moi();St.ban=b;luu();for(const m 
 function veGio(){$('#dong').textContent=phut(St.con);const t=St.con/GIAY;$('#muc').textContent=t<=.1?'Sắp hết giờ':t<=.25?'Còn một phần tư giờ':'';$('#muc').hidden=t>.25;if(S)S.gio=1-t}
 
 /* ---- ôn tập kiến thức: sách ở bên trái, cảnh của đúng thời kỳ ở bên phải; màn nhỏ thì sách phủ kín và cảnh nghỉ ---- */
-const ON=window.ON_TAP,MOT=matchMedia('(max-width:860px),(max-height:480px)');
+const ON=window.ON_TAP,MOT=matchMedia('(max-width:860px),(max-height:480px)'),PHU=matchMedia('(max-width:1100px),(max-height:480px)');   // PHU: sách phủ kín, không thấy cảnh
+/* cuộn mượt theo nhịp màn hình (120 Hz): cảnh chỉ vẽ phần không bị sách che, và đứng yên trong lúc đang cuộn */
+let henChe=0;
+function cheCanh(){clearTimeout(henChe);if(St.man!=='on'||PHU.matches){if(S.trai){S.trai=0;S.doi=true}S.nghiToi=0;return}henChe=setTimeout(()=>{if(S&&St.man==='on'&&!PHU.matches){S.trai=Math.max(0,$('.sach').offsetWidth-2);S.doi=true}},S.trai?0:520)}
+$('.sach').addEventListener('scroll',()=>{if(S)S.nghiToi=performance.now()+160},{capture:true,passive:true});
+addEventListener('resize',()=>{if(S)S.trai=0});
 const CHUONG=['','Đảng ra đời và lãnh đạo đấu tranh giành chính quyền (1930 - 1945)','Đảng lãnh đạo hai cuộc kháng chiến, hoàn thành giải phóng dân tộc, thống nhất đất nước (1945 - 1975)','Đảng lãnh đạo cả nước quá độ lên chủ nghĩa xã hội và tiến hành công cuộc đổi mới (từ năm 1975 đến nay)'];
 const HAY=34;   // từ ngần này câu trong ngân hàng đề trở lên thì coi là bài hay ra thi
 let onBai=null,onVe=null,boQua=0;

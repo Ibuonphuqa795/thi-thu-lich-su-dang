@@ -1,13 +1,16 @@
-// Windows shell for the mock exam. All web files are embedded in this .exe and
-// rendered by Microsoft Edge WebView2, which ships with Windows 11 and current Windows 10.
+// Windows shell for the mock exam. The web files are embedded in this .exe, so it works offline;
+// newer versions of the exam are downloaded from the website (see exam_store.h).
+// Pages are rendered by Microsoft Edge WebView2, which ships with Windows 11 and current Windows 10.
 #include <windows.h>
 #include <shellapi.h>
 #include <shlobj.h>
 #include <shlwapi.h>
 #include <wrl.h>
 #include <map>
+#include <memory>
 #include <string>
 #include "WebView2.h"
+#include "exam_store.h"
 
 using Microsoft::WRL::Callback;
 using Microsoft::WRL::ComPtr;
@@ -19,13 +22,27 @@ static ComPtr<ICoreWebView2Controller> g_controller;
 static ComPtr<ICoreWebView2> g_view;
 static std::wstring g_selfTest;  // output folder when started with --self-test
 
-struct Asset { int id; const wchar_t* type; };
-static const std::map<std::wstring, Asset> kAssets = {
-    {L"index.html", {101, L"text/html; charset=utf-8"}},
-    {L"vendor/three.module.min.js", {102, L"text/javascript; charset=utf-8"}},
-    {L"manifest.webmanifest", {103, L"application/manifest+json"}},
-    {L"images/icon-180.png", {104, L"image/png"}},
-};
+static std::unique_ptr<ExamStore> g_store;
+
+static const std::map<std::string, int> kEmbedded = {
+    {"index.html", 101}, {"vendor/three.module.min.js", 102}, {"manifest.webmanifest", 103}, {"images/icon-180.png", 104}};
+
+static const wchar_t* TypeOf(const std::string& name) {
+    const std::string extension = name.substr(name.find_last_of('.') + 1);
+    if (extension == "html") return L"text/html; charset=utf-8";
+    if (extension == "js") return L"text/javascript; charset=utf-8";
+    if (extension == "css") return L"text/css; charset=utf-8";
+    if (extension == "png") return L"image/png";
+    if (extension == "webmanifest") return L"application/manifest+json";
+    return L"application/octet-stream";
+}
+
+static std::optional<std::string> ReadEmbedded(const std::string& name) {
+    auto it = kEmbedded.find(name);
+    HRSRC found = it == kEmbedded.end() ? nullptr : FindResourceW(nullptr, MAKEINTRESOURCEW(it->second), RT_RCDATA);
+    if (!found) return std::nullopt;
+    return std::string(static_cast<const char*>(LockResource(LoadResource(nullptr, found))), SizeofResource(nullptr, found));
+}
 
 static void Fail(const wchar_t* text) {
     if (g_selfTest.empty()) MessageBoxW(g_window, text, kTitle, MB_ICONERROR);
@@ -37,30 +54,56 @@ static HRESULT Serve(ICoreWebView2Environment* env, ICoreWebView2WebResourceRequ
     args->get_Request(&request);
     LPWSTR raw = nullptr;
     request->get_Uri(&raw);
-    std::wstring path = std::wstring(raw).substr(kOrigin.size());
+    std::string name;
+    for (const wchar_t* c = raw + kOrigin.size(); *c && *c != L'?' && *c != L'#'; ++c) name += *c < 128 ? static_cast<char>(*c) : '%';
     CoTaskMemFree(raw);
-    path = path.substr(0, path.find_first_of(L"?#"));
-    if (path.empty()) path = L"index.html";
+    if (name.empty()) name = "index.html";
 
+    std::optional<std::string> data = g_store->Read(name);
+    if (!data) data = ReadEmbedded(name);
     ComPtr<ICoreWebView2WebResourceResponse> response;
-    auto it = kAssets.find(path);
-    HRSRC found = it == kAssets.end() ? nullptr : FindResourceW(nullptr, MAKEINTRESOURCEW(it->second.id), RT_RCDATA);
-    if (!found) {
+    if (!data) {
         env->CreateWebResourceResponse(nullptr, 404, L"Not Found", L"", &response);
     } else {
         ComPtr<IStream> body;
-        body.Attach(SHCreateMemStream(static_cast<const BYTE*>(LockResource(LoadResource(nullptr, found))), SizeofResource(nullptr, found)));
-        std::wstring headers = std::wstring(L"Content-Type: ") + it->second.type;
+        body.Attach(SHCreateMemStream(reinterpret_cast<const BYTE*>(data->data()), static_cast<UINT>(data->size())));
+        const std::wstring headers = std::wstring(L"Content-Type: ") + TypeOf(name) + L"\r\nCache-Control: no-store";
         env->CreateWebResourceResponse(body.Get(), 200, L"OK", headers.c_str(), &response);
     }
     return args->put_Response(response.Get());
 }
 
-// Writes result.txt and page.png, then quits. Used by the build to prove the .exe really runs.
+// Drops a downloaded exam that does not start and reopens the embedded one:
+// still not running 5 seconds after a script error, or after 45 seconds.
+static void CALLBACK WatchDownload(HWND, UINT, UINT_PTR timer, DWORD) {
+    static int seconds = 0, failing = 0;
+    if (!g_store->HasDownload()) {
+        KillTimer(nullptr, timer);
+        return;
+    }
+    ++seconds;
+    g_view->ExecuteScript(L"window.__ ? 'running' : window.scriptFailed ? 'failed' : ''",
+        Callback<ICoreWebView2ExecuteScriptCompletedHandler>([timer](HRESULT, LPCWSTR json) -> HRESULT {
+            const std::wstring state = json ? json : L"";
+            if (state == L"\"running\"") {
+                KillTimer(nullptr, timer);
+            } else {
+                if (state == L"\"failed\"") ++failing;
+                if ((failing >= 5 || seconds >= 45) && g_store->HasDownload()) {
+                    KillTimer(nullptr, timer);
+                    g_store->DropDownload();
+                    g_view->Navigate((kOrigin + L"index.html").c_str());
+                }
+            }
+            return S_OK;
+        }).Get());
+}
+
+// Writes result.txt and page.png, then quits. Used by test_app.py to prove the .exe really runs.
 static void CALLBACK SelfTest(HWND, UINT, UINT_PTR timer, DWORD) {
     KillTimer(nullptr, timer);
     g_view->ExecuteScript(
-        L"JSON.stringify({scene:!!(window.__&&__.S),questions:window.__?__.CAU.length:0,screen:window.__?__.St.man:'',size:innerWidth+'x'+innerHeight})",
+        L"JSON.stringify({scene:!!(window.__&&__.S),questions:window.__?__.CAU.length:0,screen:window.__?__.St.man:'',size:innerWidth+'x'+innerHeight,version:document.documentElement.dataset.version||'embedded'})",
         Callback<ICoreWebView2ExecuteScriptCompletedHandler>([](HRESULT, LPCWSTR json) -> HRESULT {
             HANDLE file = CreateFileW((g_selfTest + L"\\result.txt").c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, 0, nullptr);
             char utf8[1024];
@@ -121,7 +164,10 @@ static HRESULT OnController(ICoreWebView2Environment* env, HRESULT result, ICore
             return S_OK;
         }).Get(), &token);
 
-    if (!g_selfTest.empty()) SetTimer(nullptr, 0, 25000, SelfTest);
+    g_view->AddScriptToExecuteOnDocumentCreated(
+        L"for (const e of ['error', 'unhandledrejection']) addEventListener(e, () => { window.scriptFailed = true })", nullptr);
+    if (g_store->HasDownload()) SetTimer(nullptr, 0, 1000, WatchDownload);
+    if (!g_selfTest.empty()) SetTimer(nullptr, 0, 15000, SelfTest);
     return g_view->Navigate((kOrigin + L"index.html").c_str());
 }
 
@@ -182,6 +228,14 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &local);
     std::wstring data = std::wstring(local) + L"\\ThiThuLSD";
     CoTaskMemFree(local);
+    std::wstring source = L"https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/";
+    if (!g_selfTest.empty()) {  // tests use a local web server
+        wchar_t address[256];
+        const DWORD length = GetEnvironmentVariableW(L"TEST_SOURCE", address, ARRAYSIZE(address));
+        source = length && length < ARRAYSIZE(address) ? address : L"";
+    }
+    g_store = std::make_unique<ExamStore>(data + L"\\exam", ReadEmbedded("index.html").value_or(""), source);
+    if (!source.empty()) g_store->StartUpdates();
     HRESULT started = CreateCoreWebView2EnvironmentWithOptions(nullptr, data.c_str(), nullptr,
         Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>([](HRESULT result, ICoreWebView2Environment* env) -> HRESULT {
             if (FAILED(result) || !env) Fail(L"Không khởi động được WebView2.");

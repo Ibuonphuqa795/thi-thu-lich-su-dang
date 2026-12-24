@@ -1019,7 +1019,7 @@ window.CAU_HOI = {"bank":[
 </script>
 <script type="module">
 const KHO={};const GOI={
-loi:async()=>{const xa='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js',T=await(/^http/.test(location.protocol)?import('./vendor/three.module.min.js').catch(()=>import(xa)):import(xa));
+loi:async()=>{const xa='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js',T=await(/^(http|lsd)/.test(location.protocol)?import('./vendor/three.module.min.js').catch(()=>import(xa)):import(xa));
 /* LÕI CHUNG của mọi chặng: trời, sương, nước, vật liệu, thanh lắp ghép, người, cây, đốm khói/đèn, cờ, máy quay.
    Cảnh riêng nằm ở canh/*.js và CHỈ dùng những gì lõi này đưa ra. Xem LUAT.md. */
 

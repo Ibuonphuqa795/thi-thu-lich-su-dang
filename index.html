@@ -296,12 +296,13 @@ body:not([data-man=mo]) #am{bottom:calc(var(--day) + 24px)}
  :is([data-man=lam],[data-man=xem],[data-man=toan],[data-man=kq]) #am{top:calc(10px + env(safe-area-inset-top))!important}
  #toan .hop,#kq .hop{top:calc(16px + env(safe-area-inset-top))!important;max-height:calc(100% - var(--day) - 24px - env(safe-area-inset-top))!important}}
 
-/* hai lối vào ở màn mở đầu */
-.nut{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center}
-.ma.phu{background:rgba(30,10,24,.80);color:#fff3d3}
-@media (max-width:700px) and (max-aspect-ratio:11/10){.nut{gap:10px}#mo .ma.phu{background:color-mix(in srgb,#f6ead6 17%,var(--thep));color:#fff3d3}}
-
-@media (max-height:480px) and (min-aspect-ratio:11/10){.nut{gap:8px}#mo .nut .ma{min-height:46px;font-size:17px;padding:3px 24px 5px;white-space:nowrap}#mo .loi{width:min(52vw,520px)}}
+/* hai lối vào ở màn mở đầu: cùng màu, luôn rộng bằng nhau; đủ chỗ thì đứng cạnh nhau, hẹp thì xếp chồng */
+.nut{display:grid;grid-template-columns:1fr;gap:12px 14px;width:max-content;max-width:100%}
+.nut .ma{justify-content:center;white-space:nowrap}
+.nut .chi{justify-self:start}
+@media (min-width:1000px){.nut{grid-template-columns:1fr 1fr;max-width:none}.nut .chi{grid-column:1/-1}}
+@media (max-width:700px) and (max-aspect-ratio:11/10){.nut{width:100%;gap:10px}}
+@media (max-height:480px) and (min-aspect-ratio:11/10){.nut{grid-template-columns:1fr 1fr;max-width:none;gap:4px 8px}.nut .chi{grid-column:1/-1}#mo .nut .ma{min-height:46px;font-size:17px;padding:3px 29px 5px}}
 /* ================= ÔN TẬP KIẾN THỨC ================= */
 .sach{position:absolute;inset:0 auto 0 0;width:min(76vw,1120px);display:grid;grid-template-columns:clamp(290px,25vw,352px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);background:var(--thep);color:#efe2cd;transition:background-color .7s}
 #on button:focus-visible,#on summary:focus-visible{outline:3px solid var(--nhan);outline-offset:2px}
@@ -366,7 +367,6 @@ body:not([data-man=mo]) #am{bottom:calc(var(--day) + 24px)}
  #onbai .ke{grid-template-columns:1fr}#onbai .ke i{display:none}#onbai .ke button:nth-child(2){text-align:left}#onbai .ke button:last-child{order:-1}
 }
 
-#doide{margin-left:8px}
 /* chỉ hiện khi mã của trang không chạy được: xem nhanh tệp trên iPhone, hoặc mất mạng */
 #khongchay{position:fixed;inset:0;z-index:9;display:grid;align-content:center;gap:14px;padding:28px 24px;background:#260d26;color:#fff3d3;font-size:19px;line-height:1.45;opacity:0;pointer-events:none;animation:hienra .3s 5s forwards}
 #khongchay b{font:800 30px/1.2 var(--ke)}#khongchay a{color:#ffc261;font-weight:800;overflow-wrap:anywhere}
@@ -377,7 +377,7 @@ body:not([data-man=mo]) #am{bottom:calc(var(--day) + 24px)}
 <canvas id="canh" aria-hidden="true"></canvas>
 <div id="khongchay"><b>Bài thi chưa chạy được</b><p>Nếu bạn mở tệp này bằng Xem nhanh trên iPhone (từ Tệp, Zalo, Tin nhắn), máy sẽ không chạy bài thi. Hãy mở bằng đường link trong Safari:</p><p><a href="https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/">https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/</a></p><p>Nếu đang ở trên mạng yếu, tải lại trang.</p></div>
 <main>
-<section class="man" id="mo"><h1></h1><ul id="chonchang"></ul><div class="loi"><b></b><p></p><div class="nut"><button class="ma" id="batdau"></button><button class="ma phu" id="moon">Ôn tập kiến thức</button><button class="chi" id="doide" hidden>Đổi đề mới</button></div></div></section>
+<section class="man" id="mo"><h1></h1><ul id="chonchang"></ul><div class="loi"><b></b><p></p><div class="nut"><button class="ma" id="batdau"></button><button class="ma" id="moon">Ôn tập kiến thức</button><button class="chi" id="doide" hidden>Đổi đề mới</button></div></div></section>
 <section class="man" id="lam" hidden aria-label="Làm bài"><div id="khung"></div><div id="gio"><time id="dong">50:00</time><p id="muc"></p></div></section>
 <section class="man" id="toan" hidden aria-label="Nộp bài"><div class="hop"></div></section>
 <section class="man" id="kq" hidden aria-label="Kết quả"><div class="hop"></div></section>

@@ -7,6 +7,10 @@ Miễn phí, không cần đăng nhập, không cần cài đặt.
 
 <a href="https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/"><img src="images/start-button.png" alt="Vào làm bài thi" width="330"></a>
 
+<a href="https://github.com/Ibuonphuqa795/thi-thu-lich-su-dang/releases/latest/download/Thi-thu-LSD-Mac.dmg"><img src="images/download-mac.png" alt="Tải cho MacBook" width="230"></a> <a href="https://github.com/Ibuonphuqa795/thi-thu-lich-su-dang/releases/latest/download/Thi-thu-LSD-Windows.exe"><img src="images/download-windows.png" alt="Tải cho Windows" width="230"></a>
+
+<a href="#mở-trên-điện-thoại">Dùng iPhone hoặc Android?</a>
+
 <a href="https://ibuonphuqa795.github.io/thi-thu-lich-su-dang/"><img src="images/long-bien-bridge.jpg" alt="Màn mở đầu của bài thi: cầu Long Biên" width="820"></a>
 
 </div>
@@ -31,6 +35,18 @@ Miễn phí, không cần đăng nhập, không cần cài đặt.
 4. Bấm **Nộp bài**, xem điểm và mở từng câu để đọc giải thích.
 
 Hết 50 phút, bài tự nộp.
+
+## Tải về máy tính
+
+Không muốn mở trình duyệt thì tải ứng dụng. Bài thi nằm sẵn trong máy, không có mạng vẫn làm được (chỉ khác phông chữ).
+
+| Máy | Tệp tải | Cách mở |
+| --- | --- | --- |
+| MacBook, iMac (macOS 13.3 trở lên) | [Thi-thu-LSD-Mac.dmg](https://github.com/Ibuonphuqa795/thi-thu-lich-su-dang/releases/latest/download/Thi-thu-LSD-Mac.dmg) | Mở tệp, kéo ứng dụng vào **Applications** |
+| Windows 10, 11 (64 bit) | [Thi-thu-LSD-Windows.exe](https://github.com/Ibuonphuqa795/thi-thu-lich-su-dang/releases/latest/download/Thi-thu-LSD-Windows.exe) | Bấm đúp để mở, không cần cài |
+
+> [!NOTE]
+> Ứng dụng chưa có chữ ký số trả phí nên máy sẽ cảnh báo ở lần mở đầu. Chỉ mở tệp tải từ trang này. Trên Mac, nếu bạn đồng ý mở: **System Settings > Privacy & Security > Open Anyway**. Nếu còn ngại, hãy làm bài trên web, nội dung như nhau.
 
 ## Mở trên điện thoại
 

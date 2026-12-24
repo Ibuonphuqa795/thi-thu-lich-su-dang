@@ -38,7 +38,7 @@ Hết 50 phút, bài tự nộp.
 
 ## Tải về máy tính
 
-Không muốn mở trình duyệt thì tải ứng dụng. Bài thi nằm sẵn trong máy, không có mạng vẫn làm được (chỉ khác phông chữ).
+Không muốn mở trình duyệt thì tải ứng dụng. Bài thi nằm sẵn trong máy, không có mạng vẫn làm được (chỉ khác phông chữ). Khi có mạng, ứng dụng tự tải câu hỏi mới và dùng từ lần mở sau.
 
 | Máy | Tệp tải | Cách mở |
 | --- | --- | --- |

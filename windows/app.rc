@@ -1,0 +1,28 @@
+#pragma code_page(65001)
+#include <winver.h>
+1 ICON "app.ico"
+101 RCDATA "../index.html"
+102 RCDATA "../vendor/three.module.min.js"
+103 RCDATA "../manifest.webmanifest"
+104 RCDATA "../images/icon-180.png"
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEOS 0x40004
+FILETYPE 0x1
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "042A04B0"
+    BEGIN
+      VALUE "FileDescription", L"Thi thử Lịch sử Đảng"
+      VALUE "ProductName", L"Thi thử Lịch sử Đảng"
+      VALUE "FileVersion", "1.0.0"
+      VALUE "ProductVersion", "1.0.0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x042A, 1200
+  END
+END
